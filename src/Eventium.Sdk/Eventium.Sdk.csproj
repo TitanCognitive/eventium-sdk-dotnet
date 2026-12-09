@@ -1,0 +1,97 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- net8.0 is the current LTS. netstandard2.0 was considered and
+         rejected: IAsyncEnumerable, nullable reference types and
+         System.Text.Json's source generators all need more than it offers,
+         and shimming them would make the streaming API worse for everyone
+         to serve a target we have no evidence anyone wants. -->
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- `latest-all` rather than the default. It is noisy, and it earned
+         its keep on the first run: CA2000 found a leaked HttpClientHandler
+         and CA5399 found certificate revocation checking silently off.
+         Both were real, and neither would have been caught by a test. -->
+    <AnalysisLevel>latest-all</AnalysisLevel>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
+    <!-- Suppressed with reasons, not silenced wholesale. Each of these is
+         right in general and wrong for this API:
+
+         CA1032  every exception should have all four standard constructors.
+                 A parameterless EventiumApiException cannot exist: it is
+                 built from a response. Constructors that produce a
+                 meaningless instance are worse than absent ones.
+         CA1054  URL parameters should be System.Uri.
+         CA1056  URL properties should be System.Uri.
+                 Base URLs and webhook destinations are strings in every
+                 sibling SDK and in every HTTP client people already use.
+                 Uri here buys type safety the caller converts straight
+                 back out of.
+         CA1711  ChatStream must not end in 'Stream'.
+                 The rule guards against types pretending to be
+                 System.IO.Stream. This is a stream of chat events, it is
+                 the clearest name available, and every sibling SDK calls
+                 it the same thing.
+         CA1720  identifier 'String' contains a type name.
+                 JsonReader.String reads a JSON string. That is the name.
+         CA1308  ToLowerInvariant should be ToUpperInvariant.
+                 That rule exists for culture-sensitive casing attacks.
+                 This is hex for a UUID, which the gateway expects
+                 lower-case.
+         CA1822  member does not access instance data.
+                 ContractVersion is deliberately an instance member;
+                 callers reach for client.ContractVersion.
+    -->
+    <NoWarn>$(NoWarn);CA1032;CA1054;CA1056;CA1711;CA1720;CA1308;CA1822</NoWarn>
+
+    <AssemblyName>Eventium.Sdk</AssemblyName>
+    <RootNamespace>Eventium</RootNamespace>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <PackageId>Eventium.Sdk</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>Titan Virtual Corp.</Authors>
+    <Company>Titan Virtual Corp.</Company>
+    <Description>Official .NET client for the Eventium API.</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://developer.eventium.ai/sdks/</PackageProjectUrl>
+    <PackageTags>eventium;api;client;sdk;agents</PackageTags>
+    <!-- No RepositoryUrl: the source lives in a private Gitea, and NuGet
+         renders the field as a link. A link nobody outside can open is
+         worse than an absent field — this package family already shipped
+         one dead URL by assuming a plausible path existed. -->
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The pinned contract, embedded so ContractVersion needs no file or
+         network access. The pin_contract check asserts it is byte-identical
+         to the authoritative snapshot. -->
+    <EmbeddedResource Include="openapi.json" LogicalName="Eventium.Sdk.openapi.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Apache-2.0 section 4(d): a redistributor must propagate NOTICE if
+         one is present, so it has to be IN the package rather than only in
+         the repository. Two sibling SDKs shipped without one while the
+         licensing record called the item done. -->
+    <None Include="../../NOTICE" Pack="true" PackagePath="/" Visible="false" />
+    <None Include="../../LICENSE" Pack="true" PackagePath="/" Visible="false" />
+    <None Include="../../README.md" Pack="true" PackagePath="/" Visible="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Eventium.Sdk.Tests" />
+  </ItemGroup>
+
+</Project>

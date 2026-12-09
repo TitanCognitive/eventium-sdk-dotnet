@@ -1,0 +1,31 @@
+Eventium SDK for .NET
+Eventium.Sdk
+Copyright 2026 Titan Virtual Corp.
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not
+use this file except in compliance with the License. You may obtain a copy of
+the License at
+
+    https://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
+License for the specific language governing permissions and limitations under
+the License.
+
+This product includes no third-party source code and has ZERO runtime
+package references, so there is no further attribution to propagate.
+Transport is System.Net.Http, JSON is System.Text.Json, and both ship with
+the .NET runtime rather than being distributed here.
+
+xunit and the Microsoft test SDK are used for testing only, are referenced
+by the test project alone, and are absent from the published package.
+
+It embeds one resource: a copy of the Eventium OpenAPI document, compiled
+into the assembly, which this project pins so a client can state which API
+contract it implements without a network call. That document is served
+publicly and unauthenticated by the Eventium gateway and is a description of
+the API, not an implementation of it.
+
+See sdk/LICENSING.md for the audit this summarises.
