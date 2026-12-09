@@ -25,8 +25,10 @@ runtime.
 dotnet add package Eventium.Sdk
 ```
 
-**Not yet.** The package is not published to NuGet, and no Eventium surface
-claims it is available. `0.1.0` is pre-release.
+**Published.** `Eventium.Sdk` 0.1.0 is on NuGet as of 2026-12-09. Install with
+`dotnet add package Eventium.Sdk`.
+
+Published from the maintainer workstation, not through CI.
 
 ## What this covers
 
