@@ -30,6 +30,8 @@ dotnet add package Eventium.Sdk
 
 Published from the maintainer workstation, not through CI.
 
+`0.1.0` is pre-release: the API may change before `1.0`.
+
 ## What this covers
 
 One method per operation in the **published** Eventium developer contract,
